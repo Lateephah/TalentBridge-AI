@@ -1,0 +1,379 @@
+{
+  "name": "TalentBridge – Recruiter Review",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "requireExecuteAccess": true,
+        "formTitle": "TalentBridge – Recruiter Review",
+        "formDescription": "Review an applicant's assessment and record your decision",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Application ID"
+            },
+            {
+              "fieldLabel": "Recruiter Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Advance to Next Stage"
+                  },
+                  {
+                    "option": "Request More Information"
+                  },
+                  {
+                    "option": "Hold for Further Review"
+                  },
+                  {
+                    "option": "Do Not Advance – Human Decision"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Recruiter Notes",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -256,
+        0
+      ],
+      "id": "fa894255-c91c-4529-a9b9-26132688087a",
+      "name": "Recruiter Review Form",
+      "webhookId": "99dfbda9-9c8b-4409-974d-d63a976c42a6"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        16
+      ],
+      "id": "f67fadb6-4cfa-45d4-a340-b402deccfebd",
+      "name": "Merge Review Submission and Assessment"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "lnqaavjvnTED8FMp",
+          "mode": "list",
+          "cachedResultName": "TalentBridge_Assessment_Review",
+          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/lnqaavjvnTED8FMp"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "application_id",
+              "keyValue": "={{ $json['Application ID'].trim() }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -48,
+        96
+      ],
+      "id": "63dea559-743c-4af4-a343-0c1d9fecbd32",
+      "name": "Find Assessment Record"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "lnqaavjvnTED8FMp",
+          "mode": "list",
+          "cachedResultName": "TalentBridge_Assessment_Review",
+          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/lnqaavjvnTED8FMp"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "application_id",
+              "keyValue": "={{ $('Recruiter Review Form').item.json['Application ID'] }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "identity_review_required": false,
+            "recruiter_decision": "={{ $json.recruiter_decision ?? $json['Recruiter Decision'] }}",
+            "recruiter_notes": "={{ $json.recruiter_notes ?? $json['Recruiter Notes'] }}",
+            "reviewed_by": "=",
+            "reviewed_at": "={{ $now.toISO() }}",
+            "review_status": "Recruiter Reviewed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_id",
+              "displayName": "application_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "candidate_summary",
+              "displayName": "candidate_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "assessment_json",
+              "displayName": "assessment_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_status",
+              "displayName": "review_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "candidate_name_from_cv",
+              "displayName": "candidate_name_from_cv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "identity_status",
+              "displayName": "identity_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "identity_review_required",
+              "displayName": "identity_review_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "identity_review_reason",
+              "displayName": "identity_review_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "position_title",
+              "displayName": "position_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "job_description",
+              "displayName": "job_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recruiter_decision",
+              "displayName": "recruiter_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recruiter_notes",
+              "displayName": "recruiter_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        16
+      ],
+      "id": "f946283b-edf5-412c-84dd-690ec9178656",
+      "name": "Update Assessment Review Record"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recruiter Review Form": {
+      "main": [
+        [
+          {
+            "node": "Find Assessment Record",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Review Submission and Assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Review Submission and Assessment": {
+      "main": [
+        [
+          {
+            "node": "Update Assessment Review Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Assessment Record": {
+      "main": [
+        [
+          {
+            "node": "Merge Review Submission and Assessment",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "79862f5d-1e00-479a-af3a-3254d988a9d2",
+  "meta": {
+    "instanceId": "94dba6cb052744691d76c19d6014d8b18fe998e591ba5b52db6a92b4f45f4cfe"
+  },
+  "nodeGroups": [],
+  "id": "SJnFRb6fUBhoTk13",
+  "tags": []
+}
