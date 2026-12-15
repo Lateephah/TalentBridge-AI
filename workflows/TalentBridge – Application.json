@@ -1,5 +1,5 @@
 {
-  "name": "TalentBridge AI - Recruitment Intelligence System..#",
+  "name": "TalentBridge – Application",
   "nodes": [
     {
       "parameters": {
@@ -62,20 +62,86 @@
               "fieldLabel": "Upload CV",
               "fieldType": "file",
               "acceptFileTypes": ".pdf "
+            },
+            {
+              "fieldLabel": "educational_qualification",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Secondary School Certificate (SSCE/WAEC/NECO)"
+                  },
+                  {
+                    "option": "Diploma / NCE"
+                  },
+                  {
+                    "option": "Bachelor's Degree"
+                  },
+                  {
+                    "option": "Postgraduate Degree"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Describe a situation where you helped someone resolve a problem or explained something clearly. What was the situation, and what did you do?",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "work_arrangement",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "On-site"
+                  },
+                  {
+                    "option": "Remote"
+                  },
+                  {
+                    "option": "Hybrid"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "work_availability",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Immediately"
+                  },
+                  {
+                    "option": "Within two weeks"
+                  },
+                  {
+                    "option": "Within one month"
+                  },
+                  {
+                    "option": "Others"
+                  }
+                ]
+              }
             }
           ]
         },
         "options": {}
       },
-      "id": "86ea22d3-c87b-45ed-9645-a30188d4d583",
+      "id": "71dac025-7af8-4726-ae98-f194acd11b78",
       "name": "On form submission",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.6,
       "position": [
         0,
-        0
+        96
       ],
-      "webhookId": "06aa9bd2-56ff-4b6f-8aff-53cab94c677f"
+      "webhookId": "61f6e8c3-65ec-4935-b0e1-d9bb03800ece"
     },
     {
       "parameters": {
@@ -104,19 +170,25 @@
               "name": "source",
               "value": "TalentBridge Application Form",
               "type": "string"
+            },
+            {
+              "id": "8cdd41c7-79a2-4df9-bf0b-27e5022a0942",
+              "name": "",
+              "value": "",
+              "type": "string"
             }
           ]
         },
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "33d45aea-b72e-4a08-ae05-5b00b6659f81",
+      "id": "7d335784-5ff6-449f-8d16-0bdf6309c5a2",
       "name": "Initialize Application Record",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
         192,
-        0
+        96
       ]
     },
     {
@@ -134,13 +206,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "6f75892f-19d8-49c9-8205-755f5994e3b9",
+      "id": "0ef3e3c6-b986-490c-980a-881af5eba183",
       "name": "Normalize Applicant Email",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
         400,
-        0
+        96
       ]
     },
     {
@@ -148,10 +220,10 @@
         "operation": "rowExists",
         "dataTableId": {
           "__rl": true,
-          "value": "nNLkYnmCeUf9641U",
+          "value": "GYM4iYV9I3C9JAJ2",
           "mode": "list",
           "cachedResultName": "TalentBridge_Candidates",
-          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/nNLkYnmCeUf9641U"
+          "cachedResultUrl": "/projects/mKg8dXmbCp8PrYI9/datatables/GYM4iYV9I3C9JAJ2"
         },
         "matchType": "allConditions",
         "filters": {
@@ -163,13 +235,13 @@
           ]
         }
       },
-      "id": "d3de21c7-0b21-49b2-98be-94918716f7d3",
+      "id": "2e9b1d5d-002e-4d4b-9135-b161643bbd7f",
       "name": "Check Existing Application",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
         624,
-        -96
+        0
       ]
     },
     {
@@ -199,28 +271,28 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "d475ddda-6eb0-40ff-a238-ad76057ef72b",
+      "id": "0a34d5e2-952a-4ef5-a10d-f9273ca06822",
       "name": "Flag Duplicate for Review",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
         800,
-        -96
+        0
       ]
     },
     {
       "parameters": {
         "dataTableId": {
           "__rl": true,
-          "value": "Kz9c9QMdwtkv1U6e",
+          "value": "nAhPeoI5DpDWxocz",
           "mode": "list",
           "cachedResultName": "TalentBridge_Review_Queue",
-          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/Kz9c9QMdwtkv1U6e"
+          "cachedResultUrl": "/projects/mKg8dXmbCp8PrYI9/datatables/nAhPeoI5DpDWxocz"
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "duplicate_flag": true,
+            "duplicate_flag": "={{ true }}",
             "application_id": "={{ $json.application_id }}",
             "full_name": "={{ $json[\"Full name\"] }}",
             "email": "={{ $json[\"Email Address\"] }}",
@@ -328,13 +400,13 @@
         },
         "options": {}
       },
-      "id": "bc387200-3579-4a19-8174-e91a80fbb252",
+      "id": "3db9bd1c-fc99-4566-af42-345908914a62",
       "name": "Save Duplicate to Review Queue",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
         1168,
-        -32
+        64
       ]
     },
     {
@@ -342,28 +414,28 @@
         "operation": "rowNotExists",
         "dataTableId": {
           "__rl": true,
-          "value": "nNLkYnmCeUf9641U",
+          "value": "GYM4iYV9I3C9JAJ2",
           "mode": "list",
           "cachedResultName": "TalentBridge_Candidates",
-          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/nNLkYnmCeUf9641U"
+          "cachedResultUrl": "/projects/mKg8dXmbCp8PrYI9/datatables/GYM4iYV9I3C9JAJ2"
         },
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "keyName": "normalized_email",
+              "keyName": "position",
               "keyValue": "={{ $json.normalized_email }}"
             }
           ]
         }
       },
-      "id": "e5c22bc9-13f7-4035-a76a-a769038373ee",
+      "id": "28f40764-8fcc-4685-b6c8-b7902e0a8c6d",
       "name": " Check New Applicant",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
         624,
-        80
+        176
       ]
     },
     {
@@ -372,27 +444,32 @@
         "binaryPropertyName": "Upload_CV",
         "options": {}
       },
-      "id": "f6a3babb-97a6-4af5-a4c6-6ffe0a545e03",
+      "id": "64102abb-3c79-40e8-8b01-065f9a406a62",
       "name": "Extract from File",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
         896,
-        80
+        176
       ]
     },
     {
       "parameters": {
         "dataTableId": {
           "__rl": true,
-          "value": "nNLkYnmCeUf9641U",
+          "value": "GYM4iYV9I3C9JAJ2",
           "mode": "list",
           "cachedResultName": "TalentBridge_Candidates",
-          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/nNLkYnmCeUf9641U"
+          "cachedResultUrl": "/projects/mKg8dXmbCp8PrYI9/datatables/GYM4iYV9I3C9JAJ2"
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
+            "cv_file_name": "={{ $binary.Upload_CV.fileName }}",
+            "educational_qualification": "={{ $json.educational_qualification }}",
+            "written_communication_response": "={{ $json[\"Describe a situation where you helped someone resolve an issue or explained clearly a project that you are proud of.\"] }}",
+            "work_arrangement": "={{ $json.work_arrangement }}",
+            "work_availability": "={{ $json.work_availability }}",
             "application_id": "={{ $json.application_id }}",
             "full_name": "={{ $json[\"Full name\"] }}",
             "email": "={{ $json[\"Email Address\"] }}",
@@ -400,8 +477,7 @@
             "position": "={{ $json[\"Position Applied For\"] }}",
             "received_at": "={{ $json.received_at }}",
             "application_status": "={{ $json.application_status }}",
-            "cv_text": "={{ $json.text}}",
-            "cv_file_name": "={{ $binary.Upload_CV.fileName }}"
+            "cv_text": "={{ $json.text}}"
           },
           "matchingColumns": [],
           "schema": [
@@ -494,6 +570,46 @@
               "type": "string",
               "readOnly": false,
               "removed": false
+            },
+            {
+              "id": "educational_qualification",
+              "displayName": "educational_qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "written_communication_response",
+              "displayName": "written_communication_response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "work_arrangement",
+              "displayName": "work_arrangement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "work_availability",
+              "displayName": "work_availability",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
             }
           ],
           "attemptToConvertTypes": false,
@@ -501,19 +617,19 @@
         },
         "options": {}
       },
-      "id": "333e91e9-9683-42e4-9f58-a23e6de7a5a8",
+      "id": "353e185b-37a8-4993-862a-dfb7f1c4551b",
       "name": "Register New Applicant",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
         1536,
-        192
+        288
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://completion-sql-lined-magnet.trycloudflare.com/assess-candidate-llm",
+        "url": "https://america-psi-instant-franklin.trycloudflare.com/assess-candidate-llm",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -531,17 +647,17 @@
         },
         "options": {}
       },
-      "id": "e5b3e32e-0901-4082-b76a-a91e1a3cfd14",
+      "id": "e4f9d7c9-0753-470d-b3ab-eb43d7d2e710",
       "name": "Gemini CandidateAssessment",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
         1664,
-        512
+        608
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "ikCkUNVdpEjKT4Mb",
+          "id": "9rZXjSOoqR6bmXoL",
           "name": "Header Auth account"
         }
       }
@@ -556,9 +672,9 @@
       "typeVersion": 3.2,
       "position": [
         1824,
-        336
+        432
       ],
-      "id": "fda8f3f7-948e-48aa-8a85-9aefd92c172a",
+      "id": "86b52128-a3a1-4f6d-94ce-8862c2540c3d",
       "name": "Merge Candidate Details and Assessment"
     },
     {
@@ -570,9 +686,9 @@
       "typeVersion": 2,
       "position": [
         2048,
-        336
+        432
       ],
-      "id": "85c677b2-3b7d-4041-b1c9-ec44f24a3ab4",
+      "id": "3813ebe8-36f5-4678-9a0b-bdcd9f2b7afb",
       "name": "Verify Applicant Identity"
     },
     {
@@ -580,10 +696,10 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "Hjq63ZhqqGPGBjYh",
+          "value": "qUozBewV2FfVlOVO",
           "mode": "list",
           "cachedResultName": "TalentBridge_Job_Descriptions",
-          "cachedResultUrl": "/projects/oeU2S4RCPJNQuPIi/datatables/Hjq63ZhqqGPGBjYh"
+          "cachedResultUrl": "/projects/mKg8dXmbCp8PrYI9/datatables/qUozBewV2FfVlOVO"
         },
         "matchType": "allConditions",
         "filters": {
@@ -604,9 +720,9 @@
       "typeVersion": 1.1,
       "position": [
         1168,
-        512
+        608
       ],
-      "id": "076e0eeb-5b2b-48b4-ace7-0eb40af54f93",
+      "id": "51b1c0af-845c-4506-b2f6-298a04b3b699",
       "name": "Find Active Job Description"
     },
     {
@@ -828,9 +944,9 @@
       "typeVersion": 1.1,
       "position": [
         2512,
-        336
+        432
       ],
-      "id": "f10af67b-fe6e-45a6-b8b7-e81254804372",
+      "id": "ebe8920a-f3e6-4858-82ad-6e256ebeb315",
       "name": "Save Assessment to Review Queue"
     },
     {
@@ -863,9 +979,9 @@
       "typeVersion": 2.4,
       "position": [
         2256,
-        336
+        432
       ],
-      "id": "01fabd5f-eb8c-4908-a9d2-13da225c9339",
+      "id": "74de4988-10c7-44d8-9886-37c5e8f2b182",
       "name": "Check Identity Review Required"
     },
     {
@@ -874,13 +990,13 @@
         "combineBy": "combineByPosition",
         "options": {}
       },
-      "id": "7d187177-760d-47ac-9783-cdc539c91feb",
+      "id": "bc954492-48c0-41a1-a030-386077e08825",
       "name": "Merge Application Data and CV Text",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
         928,
-        352
+        448
       ]
     },
     {
@@ -893,9 +1009,9 @@
       "typeVersion": 3.2,
       "position": [
         1408,
-        464
+        560
       ],
-      "id": "9861924d-afa3-4ca6-8f62-b147e01b36e5",
+      "id": "ac19dc56-3f20-44e9-a2f8-c5d0ac74b9bc",
       "name": "Merge Applicant Data and Job Description"
     }
   ],
@@ -1021,11 +1137,6 @@
         ]
       ]
     },
-    "Save Assessment to Review Queue": {
-      "main": [
-        []
-      ]
-    },
     "Check Identity Review Required": {
       "main": [
         [
@@ -1098,11 +1209,11 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "fbd353f9-416e-4fd9-920d-0a726f277a7d",
+  "versionId": "f122f8a9-da94-4eeb-9b9d-0383e5c9c280",
   "meta": {
-    "instanceId": "94dba6cb052744691d76c19d6014d8b18fe998e591ba5b52db6a92b4f45f4cfe"
+    "instanceId": "88fa5733e082164bff4e685485608eb1292489d24030c4e2eee8dd38a76d424e"
   },
   "nodeGroups": [],
-  "id": "XEDpLtGyIXtgFEJI",
+  "id": "OYlgtAxXbdmjKGKT",
   "tags": []
 }

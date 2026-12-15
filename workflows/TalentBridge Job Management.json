@@ -1,0 +1,332 @@
+{
+  "name": "TalentBridge Job Management",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "TalentBridge – Job Description Registration",
+        "formDescription": "Use this form to register a vacancy and define the requirements that TalentBridge AI will use when screening applications.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Position Title",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Customer Support Associate"
+                  },
+                  {
+                    "option": "Data Analyst"
+                  },
+                  {
+                    "option": "Junior Data Analyst"
+                  },
+                  {
+                    "option": "Administrative Officer"
+                  },
+                  {
+                    "option": "Junior Data Engineer"
+                  },
+                  {
+                    "option": "Machine Learning Intern"
+                  },
+                  {
+                    "option": "Applied Machine Learning Engineer"
+                  },
+                  {
+                    "option": "AI Automation Engineer"
+                  },
+                  {
+                    "option": "Virtual Assistant"
+                  },
+                  {
+                    "option": " Data Engineer"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Description",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Minimum Qualification",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Secondary School Certificate (SSCE/WAEC/NECO)"
+                  },
+                  {
+                    "option": "Diploma / NCE"
+                  },
+                  {
+                    "option": "Bachelor's Degree"
+                  },
+                  {
+                    "option": "Postgraduate Degree"
+                  },
+                  {
+                    "option": "others"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Required Work Arrangement",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "On-site"
+                  },
+                  {
+                    "option": "Remote"
+                  },
+                  {
+                    "option": "Hybrid"
+                  },
+                  {
+                    "option": "Flexible"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Availability Requirement",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Immediately"
+                  },
+                  {
+                    "option": "Within two weeks"
+                  },
+                  {
+                    "option": "Within one month"
+                  },
+                  {
+                    "option": "Flexible"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cc3f954d-0766-4a23-ab37-0baf5027b81c",
+      "name": "On form submission",
+      "webhookId": "a9274d49-d244-4a16-a54b-4bb4a689505b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3f267ad-c84c-4273-b9cb-0be7c5c33702",
+              "name": "position_key",
+              "value": "={{ $json[\"Position Title\"].trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "c9abda76-9f00-49c5-bb56-1c50033f315a",
+              "name": "position_title",
+              "value": "={{ $json[\"Position Title\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "d6565264-fc59-4425-a674-e5daa4afaf62",
+              "name": "job_description",
+              "value": "={{ $json[\"Job Description\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "028ec9d4-a7a7-4e9b-93ba-2888c57475d7",
+              "name": "minimum_qualification",
+              "value": "={{ $json[\"Minimum Qualification\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "db1c12c5-be96-4ded-9240-33f8a7ff1d65",
+              "name": "required_work_arrangement",
+              "value": "={{ $json[\"Availability Requirement\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "a2be4413-b889-48ad-9262-e64a9bd20d92",
+              "name": "active",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5cd7b4e8-276b-4c95-ada1-1b372be803a3",
+      "name": "Prepare Job Description Record"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "qUozBewV2FfVlOVO",
+          "mode": "list",
+          "cachedResultName": "TalentBridge_Job_Descriptions",
+          "cachedResultUrl": "/projects/mKg8dXmbCp8PrYI9/datatables/qUozBewV2FfVlOVO"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "active": true,
+            "position_key": "={{ $json.position_key }}",
+            "position_title": "={{ $json.position_title }}",
+            "job_description": "={{ $json.job_description }}",
+            "minimum_qualification": "={{ $json.minimum_qualification }}",
+            "required_work_arrangement": "={{ $json.required_work_arrangement }}",
+            "availability_requirement": "={{ $json.availability_requirement }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "position_key",
+              "displayName": "position_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "active",
+              "displayName": "active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "position_title",
+              "displayName": "position_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "job_description",
+              "displayName": "job_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "minimum_qualification",
+              "displayName": "minimum_qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "required_work_arrangement",
+              "displayName": "required_work_arrangement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "availability_requirement",
+              "displayName": "availability_requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "41705d8f-3d5e-4d66-841e-5133eccaeade",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Prepare Job Description Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Job Description Record": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aed1e3eb-fe92-4673-a840-8db17bd11195",
+  "meta": {
+    "instanceId": "88fa5733e082164bff4e685485608eb1292489d24030c4e2eee8dd38a76d424e"
+  },
+  "nodeGroups": [],
+  "id": "O7eULYYnzoVXf9T3",
+  "tags": []
+}
