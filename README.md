@@ -1,165 +1,298 @@
-# TalentBridge
+TalentBridge AI
 
-**An AI-assisted recruitment workflow for CV processing, evidence-based job matching, identity checks and recruiter review.**
+An AI-assisted recruitment workflow for CV screening, evidence-based assessment and recruiter review.
 
-TalentBridge connects an n8n application workflow to a local Python FastAPI service and Gemini. It extracts CV text, compares the candidate's stated evidence with a position-specific job description, flags identity discrepancies for human review, and stores the assessment for a recruiter to review.
+TalentBridge AI is a recruitment workflow prototype built with n8n, Python, FastAPI and Google Gemini. It helps organise candidate applications, extract information from CVs, assess evidence against vacancy-specific requirements, identify records that need attention and prepare assessments for recruiter review.
 
-> **Project status:** Working prototype / MVP demonstration. Some production and end-to-end verification tasks remain; see [Known limitations](#known-limitations-and-responsible-use).
+The goal is not to automate hiring decisions. It is to make the initial screening process more structured, traceable and easier for a recruiter to review.
 
-## The problem
+Project: Recruitment CV Screening & Shortlisting Workflow
+Team: Group 113
+Repository: "TalentBridge AI on GitHub" (https://github.com/Lateephah/TalentBridge-AI)
 
-Recruitment teams often receive CVs in different formats and need to compare applicants against role-specific requirements. Manual review can be repetitive, and a basic keyword match can hide whether a requirement is actually supported by evidence.
+---
 
-TalentBridge aims to make this review process more organised by extracting CV content, presenting evidence against job requirements, recording identity checks and keeping the final decision with a human recruiter.
+1. The problem
 
-## What TalentBridge does
+Recruitment teams can receive many applications for a single vacancy. Reviewing each CV, checking qualifications and experience, and comparing applicants against the same job requirements can become repetitive and difficult to organise.
 
-1. **Collects applications** through an n8n form, including applicant details, selected role and an uploaded CV.
-2. **Processes CV documents** through a Python FastAPI service and extracts text for assessment.
-3. **Checks duplicate applications** using the application workflow's existing duplicate-detection path.
-4. **Looks up the selected role** in an n8n Data Table containing active job descriptions.
-5. **Assesses CV evidence with Gemini** against the retrieved job description, returning structured fields such as relevant skills, experience, matched/partially supported/not-evidenced requirements, evidence excerpts, limitations and a human-review flag.
-6. **Checks identity consistency** by comparing the applicant's submitted name with the name extracted from the CV. A mismatch or missing name is routed for human review, not automatic rejection.
-7. **Stores the assessment** in `TalentBridge_Assessment_Review`, alongside the role description used for that assessment.
-8. **Supports recruiter review** in a separate n8n workflow. A recruiter supplies an Application ID, selects a decision and adds notes; the workflow retrieves and updates the existing assessment row rather than inserting a second record.
+Simple keyword matching does not always provide enough context. A skill mentioned in a CV, for example, is not necessarily evidence that the candidate has used that skill.
 
-## Architecture
+TalentBridge AI addresses this by combining workflow automation with document processing and AI-assisted assessment. It organises application information and presents supporting evidence for a recruiter to examine.
 
-```mermaid
+2. What the system does
+
+The application workflow is designed to:
+
+1. Collect applications: Candidates submit their details, select a vacancy and upload their CV through an n8n application form.
+2. Validate CV uploads: The form is configured for PDF uploads only, with a restriction for protected PDFs.
+3. Create application records: Each submission receives a unique application reference and an initial status.
+4. Detect duplicates: The workflow checks existing applicant records and routes duplicate submissions for review.
+5. Retrieve job requirements: The selected position is matched to an active job description stored in an n8n Data Table.
+6. Extract CV content: A Python document-processing service extracts text from the submitted document.
+7. Assess candidate evidence: The assessment service evaluates the extracted CV information against the selected job description and returns structured results.
+8. Check identity consistency: The name submitted on the form is compared with the name identified in the CV. Discrepancies are flagged for human review.
+9. Store assessment results: Candidate information, assessment output and review details are stored for recruiter access.
+10. Support recruiter decisions: A separate workflow allows a recruiter to retrieve an assessment, record a decision and add notes.
+
+The screening design also considers the candidate's written responses and stated availability, rather than relying on CV content alone.
+
+3. Recruitment screening criteria
+
+The demonstration vacancy is Customer Support Associate.
+
+The screening criteria are based on the requirements defined for the role:
+
+Criterion| What the assessment considers
+Education| Evidence of a completed secondary-school qualification or higher
+Relevant experience| Customer-facing or administrative experience
+Written communication| Clarity, relevance and organisation of the candidate's application responses
+Availability| Whether the candidate's stated availability matches the work arrangement
+
+The assessment should distinguish between evidence that is supported, partially supported, missing or unclear. Missing information should not automatically be interpreted as proof that a candidate does not meet a requirement.
+
+4. Workflow architecture
+
+TalentBridge uses two connected n8n workflows supported by a Python API.
+
+Application and assessment workflow
+
 flowchart TD
-    A[Applicant submits form and CV] --> B[n8n application workflow]
-    B --> C[Duplicate check and applicant registration]
-    B --> D[Find active job description]
-    B --> E[Python FastAPI document processing]
-    E --> F[Extracted CV text]
-    D --> G[Merge applicant, CV and role data]
-    F --> G
-    G --> H[Gemini structured CV assessment]
-    H --> I[Merge assessment with application context]
-    I --> J[Compare submitted name with CV name]
-    J --> K{Identity requires review?}
-    K -->|Yes| L[Save human-review status]
-    K -->|No| M[Save pending recruiter review]
-    L --> N[(TalentBridge Assessment Review)]
-    M --> N
-    N --> O[Separate recruiter review workflow]
-    O --> P[Find existing assessment by application_id]
-    P --> Q[Merge assessment and recruiter decision]
-    Q --> R[Update existing assessment row]
-```
+    A[Candidate submits application] --> B[Initialise application record]
+    B --> C[Check for duplicate application]
+    C --> D[Register or route duplicate]
+    D --> E[Extract CV text]
+    E --> F[Retrieve active job description]
+    F --> G[Prepare candidate and job information]
+    G --> H[Gemini assessment]
+    H --> I[Identity consistency check]
+    I --> J[Save assessment and review status]
+    J --> K[Recruiter review workflow]
 
-The local FastAPI service is exposed to n8n Cloud during development through a Cloudflare Quick Tunnel. The tunnel URL is temporary and must not be treated as a permanent production endpoint.
+Recruiter review workflow
 
-## Technology
+The second workflow retrieves an existing assessment using its application reference. The recruiter can review the assessment, select a decision, provide notes and update the existing record.
 
-- Python 3.14.6 and a project virtual environment (as used during development)
-- FastAPI and Uvicorn
-- Pydantic request/response models
-- Google Gemini API via the Google Gen AI Python SDK
-- n8n Cloud: forms, workflow orchestration, HTTP Request, Merge, IF, Code and Data Table nodes
-- Cloudflare Tunnel for temporary development access
+This keeps the original assessment and the recruiter's decision connected to the same application.
 
-## Repository layout
+5. Python assessment engine
 
-The project repository should contain at least the following source files (adjust this list to match the actual repository):
+The Python service separates document processing from candidate assessment.
 
-```text
-TalentBridge-Python/
-├── app/
-│   ├── main.py
-│   └── gemini_engine.py
-├── tests/
-│   └── test_gemini.py
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
+Document processing — "document_processor.py"
 
-Do not add `.venv/`, `.env`, uploaded CVs, private applicant data, API keys, tunnel credentials or execution exports containing personal data to a public repository.
+Responsible for handling uploaded documents and extracting text for subsequent processing.
 
-## Local setup
+Initial rule-based NLP — "nlp_engine.py"
 
-1. Clone or open the Python project.
-2. Create and activate a virtual environment.
-3. Install dependencies from the committed `requirements.txt`.
-4. Copy `.env.example` to `.env` and fill in the required values locally.
-5. Start the API:
+The first assessment approach used traditional NLP techniques, including:
 
-   ```powershell
+- Text cleaning and normalisation.
+- Tokenisation.
+- Regular-expression matching and a predefined skill-alias dictionary.
+- Extraction of supporting sentences and text evidence.
+- Context classification, including demonstrated, contextual, negated and merely mentioned skills.
+- Comparison of candidate skills against job requirements and calculation of a weighted matching score.
+
+This approach provided a transparent starting point for identifying relevant terms and their surrounding evidence.
+
+Gemini assessment — "gemini_engine.py"
+
+The project was extended with a Gemini-powered assessment approach to handle more contextual evaluation.
+
+The service sends the CV text and job description for assessment and validates the structured response using Pydantic models.
+
+The output can include:
+
+- Candidate summary and extracted identity information.
+- Relevant skills, experience and education.
+- Requirements that are matched, partially supported or not evidenced.
+- Supporting CV excerpts.
+- Explanations for individual requirement assessments.
+- Limitations and human-review flags.
+
+Both assessment implementations remain in the codebase. The exported n8n application workflow uses the Gemini assessment endpoint as its primary assessment path.
+
+The FastAPI application exposes the assessment routes through "app/main.py".
+
+6. n8n Data Tables
+
+The workflow uses four Data Tables to organise application and review information.
+
+Data Table| Purpose
+"TalentBridge_Candidates"| Stores registered applicant details and extracted CV text.
+"TalentBridge_Review_Queue"| Stores duplicate applications and the reasons they require review.
+"TalentBridge_Job_Descriptions"| Stores vacancy information used for role-specific assessment.
+"TalentBridge_Assessment_Review"| Stores assessment results, identity checks and recruiter review decisions.
+
+The application reference ("application_id") is used to connect records across the workflows. The recruiter review workflow updates the corresponding assessment record instead of creating an unrelated duplicate.
+
+Note: Data Table records are separate from the exported workflow JSON. When moving the workflows between n8n environments, the tables and their records must also be recreated or migrated, and the relevant nodes must be connected to the new table IDs.
+
+7. Technology stack
+
+- Workflow automation: n8n
+- Local workflow environment: Docker Desktop
+- Backend: Python and FastAPI
+- Document processing: Python document extraction utilities
+- Initial NLP approach: Regular expressions, tokenisation and rule-based evidence matching
+- AI assessment: Google Gemini API
+- Data validation: Pydantic
+- API server: Uvicorn
+- Data storage: n8n Data Tables
+
+
+8. Local setup
+
+Requirements
+
+- Python installed.
+- Docker Desktop installed and running.
+- An n8n instance.
+- A Gemini API key for the LLM assessment path.
+
+Set up the Python service
+
+1. Clone the repository:
+   
+   git clone https://github.com/Lateephah/TalentBridge-AI.git
+cd TalentBridge-AI
+
+2. Create and activate a virtual environment:
+   
+   python -m venv .venv
+   
+   On Windows PowerShell:
+   
+   .venv\Scripts\Activate.ps1
+
+3. Install the dependencies:
+   
+   python -m pip install -r requirements.txt
+
+4. Create a local ".env" file using ".env.example" as a guide. Add the required API credentials and configuration values locally.
+
+5. Start the FastAPI application:
+   
    python -m uvicorn app.main:app --reload
-   ```
 
-6. Check the health endpoint at `http://127.0.0.1:8000/`.
-7. For a temporary n8n Cloud test, start a Quick Tunnel in a separate terminal:
+6. Open the local API health endpoint at:
+   
+   "http://127.0.0.1:8000/"
+   
+   The exact endpoint and configuration used by the n8n HTTP Request nodes should match the running service.
 
-   ```powershell
-   & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8000
-   ```
+Set up n8n
 
-8. Update the HTTP Request URL and the allowed hostname in the n8n Header Auth credential whenever a new Quick Tunnel hostname is generated.
+Run the n8n instance using the project's Docker configuration, then:
 
-**Important:** The exact Python package versions must come from the working environment. From the activated virtual environment, generate/update the dependency list with:
+1. Import the application workflow JSON.
+2. Import the recruiter review workflow JSON.
+3. Recreate the four Data Tables and their required columns.
+4. Add the job-description records for the vacancies.
+5. Reconnect the Data Table nodes to the newly created local tables.
+6. Configure the required credentials and API endpoint.
+7. Test the application and recruiter review workflows with synthetic candidate records.
 
-```powershell
-python -m pip freeze > requirements.txt
-```
+The exported workflows do not contain the actual Data Table records or secret credentials.
 
-Review the generated file before committing it. Do not copy secrets into it.
 
-## Environment variables
+9. Additional technical implementation: Cloudflare Tunnel and localhost integration
 
-Create `.env.example` with variable names only. Keep real values in the untracked `.env` file.
+An important part of the TalentBridge AI implementation was connecting the locally hosted Python FastAPI service to the n8n workflow environment.
 
-```dotenv
-GEMINI_API_KEY=replace-with-your-own-key
-TALENTBRIDGE_API_KEY=replace-with-a-long-random-secret
-MODEL_NAME=replace-with-the-model-configured-in-your-project
-```
+Why Cloudflare Tunnel was needed
 
-Verify the exact variable names used in the source before publishing this example. Never commit real API keys.
+The Python FastAPI service runs locally on the development computer, typically at:
 
-## n8n data tables
+"http://localhost:8000"
 
-The workflow uses these tables:
+A localhost address is not directly accessible to an external service. To allow n8n to send HTTP requests to the local Python API, the project used Cloudflare Quick Tunnel (cloudflared).
 
-- `TalentBridge_Candidates` — initial applicant registration (as configured in the workflow).
-- `TalentBridge_Assessment_Review` — assessment, identity-check and recruiter-review record.
-- `TalentBridge_Job_Descriptions` — active role descriptions used during dynamic assessment.
+Cloudflare Tunnel creates a temporary public HTTPS URL that forwards incoming requests to the locally running FastAPI service.
 
-The assessment review row is matched using the string column `application_id`, not the internal numeric Data Table `id`.
+The integration follows this pattern:
 
-## Recruiter decisions
+Local computer
+    |
+    | FastAPI / Uvicorn
+    |
+    v
+http://localhost:8000
+    |
+    v
+Cloudflare Quick Tunnel
+    |
+    | Temporary public HTTPS URL
+    |
+    v
+n8n HTTP Request nodes
+    |
+    v
+Python document-processing and assessment endpoints
 
-The recruiter review workflow accepts an existing Application ID, a recruiter decision and recruiter notes. It finds the matching row in `TalentBridge_Assessment_Review`, combines the review submission with the retrieved assessment and updates that existing row.
+How the integration was configured
 
-Example decisions configured during development:
+1. The Python FastAPI application was started locally using Uvicorn.
+2. Cloudflare Tunnel was started using "cloudflared", forwarding traffic to the local API.
+3. Cloudflare generated a temporary HTTPS URL.
+4. The generated URL was used as the base address in the relevant n8n HTTP Request nodes.
+5. The n8n Header Auth credential was configured with the required API authentication details and the appropriate allowed hostname.
+6. When a new Quick Tunnel URL was generated, the relevant HTTP Request URL and credential hostname configuration had to be updated.
+7. The connection was then used by n8n to communicate with the locally hosted Python service.
 
-- Advance to Next Stage
-- Request More Information
-- Hold for Further Review
-- Do Not Advance – Human Decision
+Important technical distinction
 
-The recruiter workflow is intended for authenticated, authorised reviewers. Confirm the form's access settings before sharing it.
+Cloudflare Tunnel provides external reachability to the local API; it does not replace the FastAPI application, perform CV processing or assess candidates.
 
-## Responsible use
+The responsibilities are separate:
 
-- Gemini output is decision support, not a hiring decision.
-- Identity mismatches and missing CV names are routed to human review; they are not automatic rejection reasons.
-- Recruiters must independently verify the evidence and make all advancement/rejection decisions.
-- Do not send real applicant CVs through an API plan until its data-use terms, billing status, consent and privacy obligations have been checked.
-- Use synthetic or appropriately redacted CVs for demonstrations.
-- Restrict access to applicant records and apply a defined retention/deletion policy before production use.
+- Docker Desktop: Runs the local n8n environment.
+- Uvicorn/FastAPI: Runs the Python API locally.
+- Cloudflare Tunnel: Exposes the local API through a temporary HTTPS URL.
+- n8n HTTP Request nodes: Send application and CV assessment data to the API.
+- API authentication: Protects the communication using the configured credential.
 
-## Known limitations and remaining verification
+The project later moved from n8n Cloud to a local Docker-based n8n environment. Explain the Cloudflare Tunnel configuration in the context of the actual environment used during development. Do not imply that Cloudflare Tunnel is inherently required for every local n8n deployment. It was used to make the local Python API reachable through the integration URL.
 
-- The local service is exposed through a temporary Cloudflare Quick Tunnel during development. A stable, secured deployment is needed for production.
-- A previous assessment returned a placeholder-style job-description message even though the job-description text was visible in the n8n merged input. The FastAPI endpoint and Gemini prompt were inspected, but the final end-to-end resolution of that particular behaviour was not confirmed in the conversation. Re-run and verify role-specific requirements before claiming this path is fully validated.
-- The full recruiter workflow was tested for updating an existing assessment record. Confirm the saved reviewer identity and timestamp fields are populated as intended.
-- Confirm duplicate handling, missing/inactive job-description handling, request failures, and the full application-to-recruiter journey with synthetic data.
-- Review the FastAPI routes for authentication and ensure every document-processing/assessment endpoint enforces the intended API-key protection.
-- This is an MVP prototype, not a production hiring platform or an automated applicant-ranking/rejection system.
 
-## Demo walkthrough
+"Local FastAPI (localhost:8000) → Cloudflare Quick Tunnel → HTTPS endpoint → n8n HTTP Request → Assessment response"
 
-See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for a short presentation flow and [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) for final packaging tasks.
+Note:
+
+Because Quick Tunnel URLs are temporary, the HTTP Request endpoint and the relevant n8n credential hostname configuration must be updated when the URL changes.
+
+
+
+10. Human oversight and responsible use
+
+TalentBridge is an assessment-support tool, not an automated hiring decision system.
+
+- AI-generated assessments are recommendations for recruiter review.
+- The system should provide supporting evidence rather than unsupported claims.
+- Identity discrepancies and missing information should be flagged for review, not treated as automatic rejection reasons.
+- Recruiters remain responsible for deciding whether an applicant advances.
+- Screening should focus on job-related criteria and must not use irrelevant personal or protected characteristics.
+- Candidate information should be handled securely, with appropriate access controls and retention practices.
+- Synthetic or appropriately redacted CVs should be used for demonstrations.
+
+11. Project documentation
+
+Additional project materials:
+
+- "Business Process Analysis" (docs/BUSINESS_PROCESS_ANALYSIS.md)
+- "System Architecture" (docs/ARCHITECTURE.md)
+- "Demo Script" (docs/DEMO_SCRIPT.md)
+- "Submission Checklist" (docs/SUBMISSION_CHECKLIST.md)
+
+12. Current project status
+
+TalentBridge AI is being developed as a working recruitment automation prototype.
+
+The project includes the application and recruiter review workflow exports, a Python document-processing and assessment service, rule-based NLP and Gemini assessment implementations, and structured data storage.
+
+Before presenting the system as fully verified, the complete application-to-recruiter journey should be tested in the local Docker-based n8n environment. This includes duplicate handling, PDF validation, job-description lookup, assessment output, identity checks, exception routing and recruiter record updates.
+
+---
+
+TalentBridge AI — making recruitment screening more organised, evidence-based and reviewable.
