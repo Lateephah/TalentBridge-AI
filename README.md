@@ -249,7 +249,81 @@ TalentBridge is an assessment-support tool, not an automated hiring decision sys
 - Candidate information should be handled securely, with appropriate access controls and retention practices.
 - Synthetic or appropriately redacted CVs should be used for demonstrations.
 
-## 11. Project documentation
+## Additional technical implementation: Cloudflare Tunnel and localhost integration
+
+An important part of the TalentBridge AI implementation was connecting the locally hosted Python FastAPI service to the n8n workflow environment.
+
+### Why Cloudflare Tunnel was needed
+
+The Python FastAPI service runs locally on the development computer, typically at:
+
+`http://localhost:8000`
+
+A localhost address is not directly accessible to an external service. To allow n8n to send HTTP requests to the local Python API, the project used **Cloudflare Quick Tunnel (cloudflared)**.
+
+Cloudflare Tunnel creates a temporary public HTTPS URL that forwards incoming requests to the locally running FastAPI service.
+
+The integration follows this pattern:
+
+```text
+Local computer
+    |
+    | FastAPI / Uvicorn
+    |
+    v
+http://localhost:8000
+    |
+    v
+Cloudflare Quick Tunnel
+    |
+    | Temporary public HTTPS URL
+    |
+    v
+n8n HTTP Request nodes
+    |
+    v
+Python document-processing and assessment endpoints
+```
+
+### How the integration was configured
+
+1. The Python FastAPI application was started locally using Uvicorn.
+2. Cloudflare Tunnel was started using `cloudflared`, forwarding traffic to the local API.
+3. Cloudflare generated a temporary HTTPS URL.
+4. The generated URL was used as the base address in the relevant n8n HTTP Request nodes.
+5. The n8n Header Auth credential was configured with the required API authentication details and the appropriate allowed hostname.
+6. When a new Quick Tunnel URL was generated, the relevant HTTP Request URL and credential hostname configuration had to be updated.
+7. The connection was then used by n8n to communicate with the locally hosted Python service.
+
+### Important technical distinction
+
+Cloudflare Tunnel provides external reachability to the local API; it does not replace the FastAPI application, perform CV processing or assess candidates.
+
+The responsibilities are separate:
+
+- **Docker Desktop:** Runs the local n8n environment.
+- **Uvicorn/FastAPI:** Runs the Python API locally.
+- **Cloudflare Tunnel:** Exposes the local API through a temporary HTTPS URL.
+- **n8n HTTP Request nodes:** Send application and CV assessment data to the API.
+- **API authentication:** Protects the communication using the configured credential.
+
+The project later moved from n8n Cloud to a local Docker-based n8n environment. Explain the Cloudflare Tunnel configuration in the context of the actual environment used during development. Do not imply that Cloudflare Tunnel is inherently required for every local n8n deployment. It was used to make the local Python API reachable through the integration URL.
+
+### Suggested presentation slide
+
+**Slide title: Connecting Local Services to n8n**
+
+Show a visual architecture diagram with:
+
+`Local FastAPI (localhost:8000) → Cloudflare Quick Tunnel → HTTPS endpoint → n8n HTTP Request → Assessment response`
+
+Add a small technical note:
+
+"Because Quick Tunnel URLs are temporary, the HTTP Request endpoint and the relevant n8n credential hostname configuration must be updated when the URL changes."
+
+Explain this as an integration challenge and its solution, not merely as a list of technologies.
+
+## 10. Project documentation
 
 Additional project materials:
 
