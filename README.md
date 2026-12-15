@@ -237,19 +237,8 @@ Run the n8n instance using the project's Docker configuration, then:
 
 The exported workflows do not contain the actual Data Table records or secret credentials.
 
-## 10. Human oversight and responsible use
 
-TalentBridge is an assessment-support tool, not an automated hiring decision system.
-
-- AI-generated assessments are recommendations for recruiter review.
-- The system should provide supporting evidence rather than unsupported claims.
-- Identity discrepancies and missing information should be flagged for review, not treated as automatic rejection reasons.
-- Recruiters remain responsible for deciding whether an applicant advances.
-- Screening should focus on job-related criteria and must not use irrelevant personal or protected characteristics.
-- Candidate information should be handled securely, with appropriate access controls and retention practices.
-- Synthetic or appropriately redacted CVs should be used for demonstrations.
-
-## Additional technical implementation: Cloudflare Tunnel and localhost integration
+##9 Additional technical implementation: Cloudflare Tunnel and localhost integration
 
 An important part of the TalentBridge AI implementation was connecting the locally hosted Python FastAPI service to the n8n workflow environment.
 
@@ -317,11 +306,11 @@ Show a visual architecture diagram with:
 
 `Local FastAPI (localhost:8000) → Cloudflare Quick Tunnel → HTTPS endpoint → n8n HTTP Request → Assessment response`
 
-Add a small technical note:
+Note:
 
 "Because Quick Tunnel URLs are temporary, the HTTP Request endpoint and the relevant n8n credential hostname configuration must be updated when the URL changes."
 
-Explain this as an integration challenge and its solution, not merely as a list of technologies.
+
 
 ## 10. Project documentation
 
@@ -332,7 +321,7 @@ Additional project materials:
 - [Demo Script](docs/DEMO_SCRIPT.md)
 - [Submission Checklist](docs/SUBMISSION_CHECKLIST.md)
 
-## 12. Current project status
+## 11. Current project status
 
 TalentBridge AI is being developed as a working recruitment automation prototype.
 
